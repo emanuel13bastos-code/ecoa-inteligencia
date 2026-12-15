@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: ecoa-inteligencia
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: arquivos
+      mountPath: /app/storage
+      sizeGB: 5
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: STORAGE_DIR
+        value: /app/storage/files
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecoa-db
+          property: connectionString
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: IG_GRAPH_TOKEN
+        sync: false
+      - key: IG_BUSINESS_ACCOUNT_ID
+        sync: false
+databases:
+  - name: ecoa-db
+    plan: basic-256mb
