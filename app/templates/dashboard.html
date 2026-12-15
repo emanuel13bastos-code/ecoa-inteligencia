@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% set nav='home' %}
+{% block main %}
+<div class="top"><div><h1>Painel</h1><div class="muted">{{ today()|br('long') }} · visão geral de todos os clientes</div></div>
+<a class="btn primary" href="/clients/new">＋ Cadastrar cliente</a></div>
+
+<div class="grid g6">
+  <div class="card kpi"><b>{{ stats.clientes }}</b><span>Clientes cadastrados</span></div>
+  <div class="card kpi"><b>{{ stats.em_analise }}</b><span>Clientes em análise</span></div>
+  <div class="card kpi"><b>{{ stats.planejamentos }}</b><span>Planejamentos em andamento</span></div>
+  <div class="card kpi"><b>{{ stats.pendentes }}</b><span>Publicações pendentes</span></div>
+  <div class="card kpi"><b>{{ stats.aguardando_aprovacao }}</b><span>Aguardando aprovação</span></div>
+  <div class="card kpi"><b>{{ stats.calendarios_ativos }}</b><span>Calendários ativos</span></div>
+</div>
+
+{% if running %}<div class="card" style="margin-top:16px"><h3>Agentes trabalhando agora</h3>
+{% for r in running %}<div class="row small"><span class="badge">{{ by_client[r.client_id].name if r.client_id in by_client else '' }}</span> {{ PIPELINES.get(r.pipeline) }} — <span class="muted">{{ r.step }}</span></div>{% endfor %}</div>{% endif %}
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <h2>Alertas estratégicos</h2>
+    {% for a in alerts %}<div class="alert {{ a.level }}">{% if a.client %}<a href="/clients/{{ a.client.id }}"><b>{{ a.client.name }}</b></a> · {% endif %}{{ a.text }}</div>
+    {% else %}<div class="empty">Nenhum alerta no momento.</div>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Próximas entregas <span class="muted small">(7 dias)</span></h2>
+    {% if upcoming %}<table><tbody>
+    {% for i in upcoming %}<tr><td class="small" style="width:90px">{{ i.scheduled_date|br('long') }}</td>
+      <td><a href="/clients/{{ i.client_id }}/items/{{ i.id }}">{{ i.theme }}</a><div class="tiny muted">{{ by_client[i.client_id].name }} · {{ i.format }}</div></td>
+      <td><span class="badge">{{ STATUS_LABEL[i.status] }}</span></td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">Nada agendado para os próximos 7 dias.</div>{% endif %}
+  </div>
+</div>
+
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <h2>Tendências relevantes</h2>
+    {% for t in trends %}<div class="finding"><div class="row between"><b>{{ t.name }}</b><span class="badge b-{{ t.certainty }}">{{ t.certainty }}</span></div>
+      <div class="small muted">{{ by_client[t.client_id].name }} · relevância {{ t.relevance }}/100 · {{ t.recommended_format }}</div></div>
+    {% else %}<div class="empty">As tendências aparecem aqui após o radar rodar para cada cliente.</div>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Aguardando sua aprovação</h2>
+    {% for p in draft_plans %}<div class="finding"><a href="/clients/{{ p.client_id }}/plans/{{ p.id }}"><b>{{ p.title }}</b></a><div class="small muted">{{ by_client[p.client_id].name }} · {{ p.items|length }} publicações</div></div>{% endfor %}
+    {% for i in awaiting %}<div class="finding"><a href="/clients/{{ i.client_id }}/items/{{ i.id }}">{{ i.theme }}</a><div class="small muted">{{ by_client[i.client_id].name }} · editado, aguardando aprovação</div></div>{% endfor %}
+    {% if not draft_plans and not awaiting %}<div class="empty">Nada pendente.</div>{% endif %}
+  </div>
+</div>
+
+{% if not clients %}
+<div class="card" style="margin-top:16px"><h2>Comece por aqui</h2>
+<p>Cadastre o primeiro cliente com o @ do Instagram e uma descrição curta. Os agentes investigam, analisam e montam o diagnóstico.</p>
+<div class="row"><a class="btn primary" href="/clients/new">Cadastrar cliente</a>
+<form method="post" action="/clients/demo"><button class="btn">Criar cliente de demonstração</button></form></div>
+<p class="tiny muted">O cliente de demonstração usa dados de exemplo, claramente identificados como tal.</p></div>
+{% endif %}
+{% endblock %}

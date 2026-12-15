@@ -1,0 +1,26 @@
+{% from "partials/finding.html" import finding %}
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start">
+<div>
+<form class="card" method="post" action="/clients/{{ c.id }}/competitors"><h2>Adicionar referência</h2>
+<div class="field"><label>@ ou link</label><input name="handle" required></div>
+<div class="field"><label>Tipo</label><select name="kind"><option>concorrente</option><option>referência</option></select></div>
+<div class="field"><label>Por que acompanhar</label><input name="notes"></div><button class="btn">Adicionar</button></form>
+<div class="card"><h3>Perfis acompanhados</h3>
+{% for x in competitors %}<div class="finding"><div class="row between"><span><a href="{{ x.url }}" target="_blank" rel="noopener">{{ '@' ~ x.handle if not x.handle.startswith('http') else x.handle }}</a> <span class="badge">{{ x.kind }}</span>{% if x.suggested_by_ai %} <span class="badge b-hipotese">sugerido pela IA</span>{% endif %}</span>
+<form method="post" action="/clients/{{ c.id }}/competitors/{{ x.id }}/delete"><button class="btn sm ghost danger">×</button></form></div>{% if x.notes %}<div class="tiny muted">{{ x.notes }}</div>{% endif %}</div>
+{% else %}<div class="muted small">Nenhum. A investigação inicial sugere perfis automaticamente.</div>{% endfor %}
+<form method="post" action="/clients/{{ c.id }}/run/competitive" style="margin-top:10px"><input type="hidden" name="next" value="/clients/{{ c.id }}/t/concorrentes"><button class="btn primary" {% if not competitors or active_runs %}disabled{% endif %}>Analisar mercado</button></form></div>
+</div>
+<div>
+{% if comp %}{% set d = comp.data %}
+<div class="card"><h2>Oportunidades de diferenciação</h2>{% for f in d.oportunidades_de_diferenciacao %}{{ finding(f) }}{% endfor %}</div>
+<div class="card"><h2>Oportunidades pouco exploradas</h2>{% for f in d.oportunidades_pouco_exploradas %}{{ finding(f) }}{% endfor %}</div>
+<div class="card"><h2>Tendências editoriais do mercado</h2>{% for f in d.tendencias_editoriais_do_mercado %}{{ finding(f) }}{% endfor %}</div>
+{% for p in d.perfis %}<div class="card"><h3>{{ p.perfil }}</h3><dl class="kv small">
+<dt>Posicionamento</dt><dd>{{ p.posicionamento }}</dd><dt>Temas recorrentes</dt><dd>{{ p.temas_recorrentes|join(' · ') }}</dd>
+<dt>Formatos</dt><dd>{{ p.formatos|join(' · ') }}</dd><dt>Abordagens criativas</dt><dd>{{ p.abordagens_criativas|join(' · ') }}</dd>
+<dt>Diferenciais</dt><dd>{{ p.diferenciais_de_comunicacao|join(' · ') }}</dd></dl>
+{% if p.limitacoes %}<div class="tiny muted">Limitações: {{ p.limitacoes }}</div>{% endif %}</div>{% endfor %}
+<p class="tiny muted">Objetivo: entender o mercado e criar estratégias originais — nunca copiar roteiros, textos ou identidades.</p>
+{% else %}<div class="card"><div class="empty">Cadastre concorrentes/referências e clique em “Analisar mercado”.</div></div>{% endif %}
+</div></div>

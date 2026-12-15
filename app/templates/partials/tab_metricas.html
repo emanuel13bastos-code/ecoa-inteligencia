@@ -1,0 +1,41 @@
+{% from "partials/finding.html" import finding %}
+{% if stats.partial %}<div class="alert warn"><b>Análise parcial.</b> {{ stats.partial_reason }} <a href="/clients/{{ c.id }}/t/dados">Enviar relatórios/prints dos Insights</a></div>
+{% elif stats.partial_reason %}<div class="alert">{{ stats.partial_reason }}</div>{% endif %}
+{% if not stats.get('scored_posts') %}
+<div class="empty">{{ stats.note or 'Sem métricas.' }} <a href="/clients/{{ c.id }}/t/dados">Adicione métricas por relatório, print ou inserção manual.</a></div>
+{% else %}
+<div class="grid g4">
+<div class="card kpi"><b>{{ stats.total_posts }}</b><span>Publicações ({{ stats.scored_posts }} com métricas)</span></div>
+<div class="card kpi"><b>{{ stats.average|num }}</b><span>Média de {{ stats.basis_label.split('(')[0] }}</span></div>
+<div class="card kpi"><b>{{ stats.posts_per_week|default('—') }}</b><span>Publicações por semana</span></div>
+<div class="card kpi"><b>{% if stats.engagement_rate_reach_avg is defined %}{{ stats.engagement_rate_reach_avg|num }}%{% elif stats.engagement_rate_followers_avg is defined %}{{ stats.engagement_rate_followers_avg|num }}%{% else %}—{% endif %}</b><span>Engajamento médio {{ 's/ alcance' if stats.engagement_rate_reach_avg is defined else 's/ seguidores' }}</span></div>
+</div>
+<p class="tiny muted">Critério de comparação: <b>{{ stats.basis_label }}</b>. Escolhido automaticamente conforme os dados disponíveis — nunca apenas curtidas.
+Cobertura: {% for k, n in stats.coverage.items() %}{{ METRICS[k][0] }} {{ n }}/{{ stats.total_posts }}{{ ', ' if not loop.last }}{% endfor %}</p>
+
+<div class="grid g2" style="align-items:start">
+<div class="card"><h2>Top 5 conteúdos</h2>
+<table><tbody>{% for p in stats.top5 %}<tr><td><b>{{ loop.index }}</b></td><td><a href="/clients/{{ c.id }}/t/conteudos#post-{{ p.id }}">{{ p.theme or p.caption[:70] or ('#' ~ p.id) }}</a><div class="tiny muted">{{ p.format }} · {{ p.published_at|br }}{% if p.hook %} · gancho: {{ p.hook[:60] }}{% endif %}</div></td><td style="text-align:right"><b>{{ p.score|num }}</b></td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Desempenho por formato</h2>
+{% set mx = stats.by_format.values()|map(attribute='avg')|max %}
+{% for f, v in stats.by_format.items() %}<div style="margin-bottom:10px"><div class="row between small"><span><b>{{ f }}</b> <span class="muted">n={{ v.n }}</span></span><span>{{ v.avg|num }} · {{ v.index_vs_avg }}× média</span></div><div class="bar"><i style="width:{{ (v.avg/mx*100) if mx else 0 }}%"></i></div></div>{% endfor %}
+<p class="tiny muted">Amostras pequenas (n &lt; 3) não sustentam conclusões firmes.</p></div>
+</div>
+
+<div class="grid g3" style="margin-top:16px;align-items:start">
+<div class="card"><h3>Abaixo da média</h3>{% for p in stats.below_average[:8] %}<div class="small finding"><a href="/clients/{{ c.id }}/t/conteudos#post-{{ p.id }}">{{ p.theme or p.caption[:60] or ('#' ~ p.id) }}</a> <span class="muted">{{ p.format }} · {{ p.score|num }}</span></div>{% else %}<div class="muted small">Nenhum.</div>{% endfor %}</div>
+<div class="card"><h3>Geram relacionamento</h3><p class="tiny muted">Maior proporção de comentários sobre interações</p>{% for p in stats.relationship_posts %}<div class="small finding"><a href="/clients/{{ c.id }}/t/conteudos#post-{{ p.id }}">{{ p.theme or p.caption[:60] or ('#' ~ p.id) }}</a> <span class="muted">{{ (p.comment_ratio*100)|round(1) }}% comentários</span></div>{% else %}<div class="muted small">Sem dados.</div>{% endfor %}</div>
+<div class="card"><h3>Oportunidades comerciais</h3>{% for p in stats.commercial_posts %}<div class="small finding"><a href="/clients/{{ c.id }}/t/conteudos#post-{{ p.id }}">{{ p.theme or p.caption[:60] or ('#' ~ p.id) }}</a></div>{% else %}<div class="muted small">{{ stats.commercial_note or 'Sem dados.' }}</div>{% endfor %}</div>
+</div>
+{% if stats.by_theme %}<div class="card"><h3>Assuntos (classificados pela análise de conteúdo)</h3><table><tbody>{% for t, v in stats.by_theme.items() %}<tr><td>{{ t }}</td><td class="muted small">n={{ v.n }}</td><td style="text-align:right">{{ v.avg|num }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}
+
+<div class="card"><div class="row between"><h2 style="margin:0">Leitura do Analista de Desempenho</h2>
+<form method="post" action="/clients/{{ c.id }}/run/performance"><input type="hidden" name="next" value="/clients/{{ c.id }}/t/metricas"><button class="btn sm">Atualizar leitura</button></form></div>
+{% if perf %}{% set d = perf.data %}<div class="tiny muted">{{ perf.created_at|br('full') }} UTC</div>
+<p>{{ d.resumo }}</p>
+<div class="grid g2">{% for key, title in [('padroes','Padrões de desempenho'),('assuntos_que_mais_interessam','Assuntos que mais despertam interesse'),('formatos_mais_eficientes','Formatos mais eficientes'),('ganchos_que_funcionam','Ganchos interessantes'),('conteudos_de_relacionamento','Conteúdos de relacionamento'),('conteudos_comerciais','Conteúdos comerciais'),('por_que_alguns_ficaram_abaixo','Por que alguns ficaram abaixo')] %}{% if d[key] %}<div><h3 style="margin-top:10px">{{ title }}</h3>{% for f in d[key] %}{{ finding(f) }}{% endfor %}</div>{% endif %}{% endfor %}</div>
+{% if d.limitacoes %}<p class="small muted"><b>Limitações:</b> {{ d.limitacoes }}</p>{% endif %}
+{% else %}<div class="empty small">Ainda não gerada.</div>{% endif %}</div>
+
+{% if account_reports %}<div class="card"><h3>Métricas da conta (relatórios/inserção manual)</h3>{% for r in account_reports[:6] %}<div class="small finding"><b>{{ r.created_at|br }}</b> {{ r.data.periodo|default('') }} — {% for k, v in (r.data.metricas or r.data).items() if k not in ('periodo','arquivo','origem','bio') %}{{ k }}: {{ v }}; {% endfor %}</div>{% endfor %}</div>{% endif %}

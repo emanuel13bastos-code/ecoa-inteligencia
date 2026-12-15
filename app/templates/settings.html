@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% set nav='settings' %}
+{% block main %}
+<h1>Integrações</h1>
+<p class="muted">Estado das integrações e como ativar cada uma. As chaves ficam no arquivo <code>.env</code> do servidor (nunca no banco).</p>
+{% if need == 'ai' %}<div class="alert warn">Esta ação usa os agentes de IA, que ainda não estão ativados. Siga o passo abaixo.</div>{% endif %}
+<div class="grid g2" style="align-items:start">
+<div class="card"><div class="row between"><h2>Inteligência artificial (Claude)</h2>{% if settings.ai_enabled %}<span class="badge b-alta">Ativa</span>{% else %}<span class="badge b-baixa">Inativa</span>{% endif %}</div>
+<p class="small">Move os 8 agentes, a pesquisa na internet (ferramentas oficiais de busca e leitura web), a análise de imagens e frames de vídeo e a leitura de relatórios em PDF.</p>
+<ol class="small"><li>Crie uma chave em <b>console.anthropic.com</b> → API Keys.</li><li>No <code>.env</code>: <code>ANTHROPIC_API_KEY=...</code></li><li>Reinicie o servidor.</li></ol>
+<div class="kv small"><dt>Modelo</dt><dd>{{ settings.ai_model }}</dd><dt>Esforço</dt><dd>{{ settings.ai_effort }}</dd></div></div>
+
+<div class="card"><div class="row between"><h2>Instagram Graph API</h2>{% if settings.instagram_enabled %}<span class="badge b-alta">Ativa</span>{% else %}<span class="badge b-media">Opcional</span>{% endif %}</div>
+<p class="small">Usa o recurso oficial <b>Business Discovery</b> com a <b>sua</b> conta profissional para ler dados públicos (bio, seguidores, posts, legendas, curtidas, comentários, mídia) de perfis Business/Creator. <b>O cliente não conecta nada.</b> Contas pessoais/privadas não são acessíveis — nesse caso use prints, links e relatórios.</p>
+<ol class="small"><li>Tenha uma conta Instagram profissional ligada a uma Página do Facebook.</li>
+<li>Crie um app em developers.facebook.com (produto Instagram Graph API) e gere um token de longa duração com <code>instagram_basic</code> e <code>pages_show_list</code>.</li>
+<li>Obtenha o ID da sua conta Instagram profissional (<code>/me/accounts</code> → <code>instagram_business_account</code>).</li>
+<li>No <code>.env</code>: <code>IG_GRAPH_TOKEN</code> e <code>IG_BUSINESS_ACCOUNT_ID</code>. Reinicie.</li></ol></div>
+
+<div class="card"><div class="row between"><h2>Processamento de vídeo</h2>{% if ffmpeg %}<span class="badge b-alta">ffmpeg instalado</span>{% else %}<span class="badge b-baixa">ffmpeg ausente</span>{% endif %}</div>
+<p class="small">Extrai frames (com foco nos 3 primeiros segundos) e a duração para análise multimodal. Para analisar o <b>áudio</b>, instale <code>pip install faster-whisper</code> (transcrição local, sem enviar áudio a terceiros) ou cole a transcrição ao enviar o vídeo. Sem isso, o sistema informa que o áudio não foi analisado.</p></div>
+
+<div class="card"><h2>Banco de dados e arquivos</h2>
+<div class="kv small"><dt>Banco</dt><dd>{{ settings.database_url.split('@')[-1] }}</dd><dt>Arquivos</dt><dd>{{ settings.storage_dir }}</dd></div>
+<p class="small">Para produção, use Postgres (<code>DATABASE_URL</code>) e um disco persistente ou volume para os arquivos.</p></div>
+</div>
+{% endblock %}

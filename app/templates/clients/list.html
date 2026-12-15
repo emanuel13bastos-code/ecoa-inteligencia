@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% set nav='clients' %}
+{% block main %}
+<div class="top"><h1>Clientes</h1><a class="btn primary" href="/clients/new">＋ Novo cliente</a></div>
+{% if clients %}
+<div class="grid g3">
+{% for c in clients %}{% set i = info[c.id] %}
+<a class="card" href="/clients/{{ c.id }}" style="text-decoration:none;color:inherit">
+  <div class="row between"><h3 style="margin:0">{{ c.name }}</h3>{% if c.is_demo %}<span class="badge b-demo">Demonstração</span>{% endif %}</div>
+  <div class="muted small">{{ '@' ~ c.instagram_handle if c.instagram_handle else 'sem @' }} · {{ c.segment or (c.ai_inferred.get('segment', {}).get('valor')) or 'segmento a definir' }}</div>
+  <div class="row small" style="margin-top:10px">
+    <span class="badge">{{ {'novo':'Novo','em_analise':'Em análise','ativo':'Ativo','pausado':'Pausado'}.get(c.status, c.status) }}</span>
+    {% if i.diag %}<span class="badge b-{{ i.diag.confidence }}">Diagnóstico {{ i.diag.created_at|br }}</span>{% else %}<span class="badge">Sem diagnóstico</span>{% endif %}
+    {% if i.plan %}<span class="badge">{{ i.plan.status }}</span>{% endif %}
+    {% if i.pend %}<span class="badge">{{ i.pend }} pendentes</span>{% endif %}
+  </div>
+</a>
+{% endfor %}
+</div>
+{% else %}<div class="empty">Nenhum cliente ainda. <a href="/clients/new">Cadastre o primeiro.</a></div>{% endif %}
+{% endblock %}

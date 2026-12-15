@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% set nav='clients' %}
+{% block title %}{{ c.name }} · Ecoa{% endblock %}
+{% block main %}
+<div class="top">
+  <div><div class="row"><h1 style="margin:0">{{ c.name }}</h1>{% if c.is_demo %}<span class="badge b-demo">Demonstração — dados de exemplo</span>{% endif %}</div>
+  <div class="muted">{% if c.instagram_handle %}<a href="{{ c.instagram_url }}" target="_blank" rel="noopener">@{{ c.instagram_handle }}</a> · {% endif %}{{ c.segment or c.ai_inferred.get('segment', {}).get('valor', '') }}</div></div>
+  <div class="row">
+    <form method="post" action="/clients/{{ c.id }}/run/onboarding"><button class="btn" {% if active_runs %}disabled{% endif %}>↻ Reanalisar tudo</button></form>
+    <a class="btn primary" href="/clients/{{ c.id }}/t/planejamento">Planejar 30 dias</a>
+  </div>
+</div>
+{% include "partials/runbar.html" %}
+<nav class="tabs">{% for k, label in tabs %}<a href="/clients/{{ c.id }}/t/{{ k }}" class="{{ 'on' if tab==k }}">{{ label }}</a>{% endfor %}</nav>
+{% include "partials/tab_" ~ tab ~ ".html" %}
+{% endblock %}

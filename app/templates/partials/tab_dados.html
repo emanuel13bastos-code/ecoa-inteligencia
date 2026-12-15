@@ -1,0 +1,77 @@
+{% from "partials/metric_inputs.html" import metric_inputs %}
+<div class="alert"><b>Princípio:</b> nenhum cliente precisa conectar a conta. Você alimenta o sistema pelos caminhos abaixo, e cada dado fica registrado com a sua origem.</div>
+<div class="grid g2" style="align-items:start">
+<div>
+<div class="card"><h2>1–2. Pesquisa por @ e conteúdos públicos</h2>
+<dl class="kv small">
+<dt>Instagram Graph API</dt><dd>{% if settings.instagram_enabled %}{% if graph %}Coletado em {{ graph.created_at|br }} ({{ graph.data.media|length }} posts){% else %}Configurada — ainda não coletado{% endif %}{% else %}<span class="muted">Não configurada (<a href="/settings">como ativar</a>)</span>{% endif %}</dd>
+<dt>Pesquisa web pública</dt><dd>{% if research %}{{ research.created_at|br }} · {{ research.data._sources|length }} fontes{% else %}<span class="muted">Ainda não realizada</span>{% endif %}</dd></dl>
+<form method="post" action="/clients/{{ c.id }}/run/collect" style="margin-top:10px"><input type="hidden" name="next" value="/clients/{{ c.id }}/t/dados"><button class="btn" {% if not c.instagram_handle and not c.brand %}disabled{% endif %}>Coletar / atualizar dados públicos</button></form>
+{% if research and research.data._sources %}<details style="margin-top:10px"><summary class="small">Fontes consultadas</summary>{% for s in research.data._sources %}<div class="tiny"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title or s.url }}</a></div>{% endfor %}</details>{% endif %}
+</div>
+
+<div class="card"><h2>3. Prints</h2>
+<p class="small muted">Prints do perfil, de publicações ou dos Insights. Vinculados a uma publicação, entram na análise de conteúdo (visão computacional).</p>
+<form method="post" action="/clients/{{ c.id }}/uploads" enctype="multipart/form-data">
+<input type="hidden" name="kind" value="screenshot">
+<div class="field"><input type="file" name="files" accept="image/*" multiple required></div>
+<div class="grid g2"><div class="field"><label>Vincular à publicação</label><select name="post_id"><option value="">— nenhuma —</option>{% for p in posts %}<option value="{{ p.id }}">#{{ p.id }} {{ p.format }} {{ p.published_at|br }} {{ (p.caption or '')[:30] }}</option>{% endfor %}</select></div>
+<div class="field"><label>Descrição</label><input name="description" placeholder="Ex.: print do perfil"></div></div>
+<label class="row small" style="font-weight:500"><input type="checkbox" name="new_post" value="1" style="width:auto"> É uma publicação nova (criar e analisar)</label>
+<button class="btn">Enviar prints</button></form>
+<p class="hint">Prints de Insights/relatórios: use “Relatórios de desempenho” — os números são extraídos e vinculados às publicações.</p></div>
+
+<div class="card"><h2>4. Vídeos</h2>
+<p class="small muted">O sistema extrai a duração e frames (com foco nos 3 primeiros segundos){% if not ffmpeg %} — <b>ffmpeg não instalado</b>{% endif %}. Áudio: transcrição local se disponível, ou cole a transcrição abaixo.</p>
+<form method="post" action="/clients/{{ c.id }}/uploads" enctype="multipart/form-data">
+<input type="hidden" name="kind" value="video">
+<div class="field"><input type="file" name="files" accept="video/*" required></div>
+<div class="grid g2"><div class="field"><label>Vincular à publicação</label><select name="post_id"><option value="">— criar nova publicação —</option>{% for p in posts %}<option value="{{ p.id }}">#{{ p.id }} {{ p.format }} {{ p.published_at|br }} {{ (p.caption or '')[:30] }}</option>{% endfor %}</select></div>
+<div class="field"><label>Legenda / descrição</label><input name="description"></div></div>
+<input type="hidden" name="new_post" value="1">
+<div class="field"><label>Transcrição do áudio (opcional)</label><textarea name="manual_transcript" rows="2"></textarea></div>
+<button class="btn">Enviar vídeo</button></form></div>
+</div>
+
+<div>
+<div class="card"><h2>5. Relatórios de desempenho</h2>
+<p class="small muted">CSV/XLSX exportados (Meta Business Suite, mLabs, Reportei etc.) são lidos diretamente. PDF e imagens de Insights são lidos pela IA — só números visíveis, nunca estimados.</p>
+<form method="post" action="/clients/{{ c.id }}/uploads" enctype="multipart/form-data">
+<input type="hidden" name="kind" value="report">
+<div class="field"><input type="file" name="files" accept=".csv,.xlsx,.xlsm,.pdf,image/*" multiple required></div>
+<div class="field"><label>Descrição</label><input name="description" placeholder="Ex.: Insights de novembro"></div>
+<button class="btn">Enviar relatórios</button></form></div>
+
+<div class="card"><h2>6–7. Publicação por link ou inserção manual de métricas</h2>
+<form method="post" action="/clients/{{ c.id }}/posts">
+<input type="hidden" name="next" value="/clients/{{ c.id }}/t/dados">
+<div class="grid g3">
+<div class="field" style="grid-column:span 2"><label>Link da publicação</label><input name="permalink" placeholder="https://www.instagram.com/p/..."></div>
+<div class="field"><label>Formato</label><select name="format">{% for f in ['reels','carrossel','imagem','video','story'] %}<option>{{ f }}</option>{% endfor %}</select></div>
+<div class="field"><label>Data</label><input type="datetime-local" name="published_at"></div>
+<div class="field" style="grid-column:span 2"><label>Legenda (cole aqui)</label><input name="caption"></div></div>
+<details><summary class="small">Métricas desta publicação</summary><div style="margin-top:10px">{{ metric_inputs() }}</div></details>
+<button class="btn" style="margin-top:10px">Adicionar publicação</button>
+<p class="hint">Não lemos a página do Instagram por trás do login. Cole a legenda e, se quiser análise visual, envie print ou vídeo.</p></form></div>
+
+<div class="card"><h2>Dados da conta</h2>
+{% if account %}<div class="small muted">Último registro: {{ account.created_at|br }} · {{ account.data.followers|default('—') }} seguidores</div>{% endif %}
+<form method="post" action="/clients/{{ c.id }}/account" class="grid g3" style="margin-top:8px">
+<div class="field"><label>Seguidores</label><input name="followers_count"></div>
+<div class="field"><label>Seguindo</label><input name="following"></div>
+<div class="field"><label>Nº de posts</label><input name="media_count"></div>
+<div class="field" style="grid-column:span 3"><label>Bio</label><input name="bio"></div>
+<div><button class="btn sm">Registrar</button></div></form></div>
+</div></div>
+
+<div class="card"><h2>Materiais enviados</h2>
+{% if assets %}<table><thead><tr><th>Arquivo</th><th>Tipo</th><th>Processamento</th><th></th></tr></thead><tbody>
+{% for a in assets %}<tr><td><a href="/clients/{{ c.id }}/files/{{ a.id }}" target="_blank">{{ a.filename }}</a><div class="tiny muted">{{ a.created_at|br('full') }} · {{ (a.size/1024/1024)|round(1) }} MB{% if a.post_id %} · publicação #{{ a.post_id }}{% endif %}</div></td>
+<td><span class="badge">{{ a.kind }}</span></td>
+<td class="small">{% if a.processed %}✓ {% for k,v in a.extracted.items() if k not in ('frames','transcript','manual_transcript','metricas_conta') %}{{ k }}: {{ v }}; {% endfor %}
+{% if a.extracted.frames %}<div class="thumbs" style="margin-top:4px">{% for fr in a.extracted.frames[:5] %}<img src="/clients/{{ c.id }}/files/{{ a.id }}?frame={{ loop.index0 }}" alt="{{ fr.t }}s">{% endfor %}</div>{% endif %}
+{% if a.extracted.transcript_note %}<div class="tiny muted">{{ a.extracted.transcript_note }}</div>{% endif %}
+{% else %}<span class="muted">{{ 'aguardando' if a.kind in ('video','report') else '—' }}</span>{% endif %}</td>
+<td><form method="post" action="/clients/{{ c.id }}/files/{{ a.id }}/delete" data-confirm="Excluir este arquivo?"><button class="btn sm ghost danger">Excluir</button></form></td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">Nenhum material enviado.</div>{% endif %}
+</div>

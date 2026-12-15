@@ -1,0 +1,7 @@
+{% macro finding(f) %}
+<div class="finding">
+  <div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><div>{{ f.texto or f.afirmacao }}</div>
+  <span class="badge b-{{ f.tipo }}">{{ {'fato':'Fato','interpretacao':'Interpretação','hipotese':'Hipótese'}[f.tipo] }}</span></div>
+  {% if f.evidencia %}<div class="ev">Evidência: {{ f.evidencia }}</div>{% endif %}
+</div>
+{% endmacro %}

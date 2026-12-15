@@ -1,0 +1,12 @@
+<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+<div class="card"><div class="row between"><h2 style="margin:0">Memória estratégica de {{ c.name }}</h2>
+<form method="post" action="/clients/{{ c.id }}/run/learn"><input type="hidden" name="next" value="/clients/{{ c.id }}/t/memoria"><button class="btn sm" {% if active_runs %}disabled{% endif %}>Aprender com os resultados dos últimos 30 dias</button></form></div>
+<p class="small muted">O que foi testado, resultados obtidos e decisões tomadas. Todos os agentes consultam esta memória — e só a deste cliente.</p>
+{% for r in memory %}<div class="finding" style="{{ '' if r.active else 'opacity:.45' }}"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><span class="badge">{{ r.kind }}</span> {{ r.text }}{% if r.evidence %}<div class="ev">Evidência: {{ r.evidence }}</div>{% endif %}<div class="tiny muted">{{ r.created_at|br }} · {{ 'você' if r.source=='social_media' else 'IA' }}</div></div>
+<form method="post" action="/clients/{{ c.id }}/memory/{{ r.id }}/toggle"><button class="btn sm ghost">{{ 'Desativar' if r.active else 'Reativar' }}</button></form></div></div>
+{% else %}<div class="empty">A memória é construída com decisões, aprovações e resultados.</div>{% endfor %}</div>
+<form class="card" method="post" action="/clients/{{ c.id }}/memory"><h3>Registrar decisão ou aprendizado</h3>
+<div class="field"><label>Tipo</label><select name="kind"><option value="decisao">Decisão</option><option value="preferencia">Preferência do cliente</option><option value="teste">Teste</option><option value="resultado">Resultado</option><option value="aprendizado">Aprendizado</option></select></div>
+<div class="field"><label>Texto</label><textarea name="text" required placeholder="Ex.: Cliente não quer aparecer em vídeo às segundas."></textarea></div>
+<div class="field"><label>Evidência (opcional)</label><input name="evidence"></div><button class="btn">Salvar na memória</button></form>
+</div>

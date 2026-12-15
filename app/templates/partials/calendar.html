@@ -1,0 +1,7 @@
+{% macro calendar(c, weeks) %}
+<div class="cal">{% for d in ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'] %}<div class="dh">{{ d }}</div>{% endfor %}
+{% for w in weeks %}{% for day in w %}
+<div class="day {{ '' if day.in else 'out' }} {{ 'today' if day.date == today() }}"><div class="dn">{{ day.date.day }}/{{ day.date.month }}</div>
+{% for it in day['items'] %}<a class="chip f-{{ it.format }}" href="/clients/{{ c.id }}/items/{{ it.id }}"><div class="f">{{ it.format }}{% if it.scheduled_time %} · {{ it.scheduled_time }}{% endif %}</div>{{ it.theme[:60] }}<div><span class="pill p-{{ it.pillar|replace(' ','-') }}" style="font-size:9.5px;padding:0 6px">{{ it.pillar }}</span> <span class="tiny muted">{{ STATUS_LABEL[it.status] }}</span></div></a>{% endfor %}
+</div>{% endfor %}{% endfor %}</div>
+{% endmacro %}

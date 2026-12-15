@@ -1,0 +1,36 @@
+{% set labels = {'brand':'Marca/empresa','segment':'Segmento','business_description':'Descrição do negócio','marketing_goals':'Objetivos de marketing','target_audience':'Público-alvo','tone_of_voice':'Linguagem desejada','positioning':'Posicionamento','products':'Produtos ou serviços','differentials':'Diferenciais competitivos'} %}
+<div class="grid" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start">
+<form class="card" method="post" action="/clients/{{ c.id }}/edit">
+  <h2>Informações do cliente</h2>
+  <p class="small muted">O que você preencher aqui é a fonte de verdade para os agentes e nunca é sobrescrito pela IA.</p>
+  <div class="grid g2">
+    <div class="field"><label>Nome do cliente</label><input name="name" value="{{ c.name }}"></div>
+    <div class="field"><label>Marca / empresa</label><input name="brand" value="{{ c.brand }}"></div>
+    <div class="field"><label>@ do Instagram</label><input name="instagram_handle" value="{{ c.instagram_handle }}"></div>
+    <div class="field"><label>Segmento</label><input name="segment" value="{{ c.segment }}"></div>
+  </div>
+  {% for f, lab in [('business_description','Descrição do negócio'),('marketing_goals','Objetivos de marketing'),('target_audience','Público-alvo'),('tone_of_voice','Linguagem desejada'),('positioning','Posicionamento da marca'),('products','Produtos ou serviços'),('differentials','Diferenciais competitivos'),('production_capacity','Capacidade de produção (quem grava, quantas horas/semana, equipamentos)'),('strategic_notes','Observações estratégicas')] %}
+  <div class="field"><label>{{ lab }}</label><textarea name="{{ f }}" rows="2">{{ c[f] }}</textarea></div>
+  {% endfor %}
+  <div class="field"><label>Status</label><select name="status">{% for k,v in [('novo','Novo'),('em_analise','Em análise'),('ativo','Ativo'),('pausado','Pausado')] %}<option value="{{ k }}" {{ 'selected' if c.status==k }}>{{ v }}</option>{% endfor %}</select></div>
+  <button class="btn primary">Salvar</button>
+</form>
+<div>
+<div class="card"><h2>Descoberto pela IA</h2>
+<p class="small muted">Sugestões a partir de fontes públicas. Aceite para usar como informação oficial ou descarte.</p>
+{% for f, inf in c.ai_inferred.items() %}
+<div class="finding"><div class="row between"><b class="small">{{ labels.get(f, f) }}</b><span class="badge b-{{ inf.confianca }}">confiança {{ inf.confianca|acc }}</span></div>
+<div class="small">{{ inf.valor }}</div><div class="tiny muted">Fonte: {% if inf.fonte.startswith('http') %}<a href="{{ inf.fonte }}" target="_blank" rel="noopener">{{ inf.fonte[:60] }}</a>{% else %}{{ inf.fonte }}{% endif %}</div>
+<div class="row" style="margin-top:6px">
+<form method="post" action="/clients/{{ c.id }}/inferred/{{ f }}"><input type="hidden" name="action" value="accept"><button class="btn sm">{{ 'Substituir o meu' if c[f] else 'Aceitar' }}</button></form>
+<form method="post" action="/clients/{{ c.id }}/inferred/{{ f }}"><input type="hidden" name="action" value="discard"><button class="btn sm ghost">Descartar</button></form></div></div>
+{% else %}<div class="empty small">Nenhuma sugestão pendente.</div>{% endfor %}
+</div>
+{% if research %}<div class="card"><h3>Resumo da investigação pública</h3><p class="small">{{ research.data.resumo_do_perfil }}</p>
+{% if research.data.referencias_externas %}<h3>Referências externas</h3>{% for r in research.data.referencias_externas %}<div class="small">• <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.titulo }}</a> — <span class="muted">{{ r.observacao }}</span></div>{% endfor %}{% endif %}
+{% if research.data.o_que_nao_foi_possivel_acessar %}<h3 style="margin-top:10px">Não foi possível acessar</h3>{% for r in research.data.o_que_nao_foi_possivel_acessar %}<div class="small muted">• {{ r }}</div>{% endfor %}{% endif %}
+</div>{% endif %}
+<form class="card" method="post" action="/clients/{{ c.id }}/delete" data-confirm="Excluir o cliente e TODOS os dados, análises e arquivos dele?">
+<h3>Excluir cliente</h3><p class="small muted">Remove todos os dados deste cliente. Digite o nome do cliente para confirmar.</p>
+<div class="row"><input name="confirm" placeholder="{{ c.name }}" style="flex:1"><button class="btn danger">Excluir</button></div></form>
+</div></div>

@@ -1,0 +1,23 @@
+{% macro content_view(it) %}{% set x = it.content %}
+{% if not x %}<div class="empty">Ainda sem conteúdo desenvolvido.</div>
+{% elif it.format == 'reels' %}
+<div class="alert ok"><b>Gancho (0–2s):</b> {{ x.gancho_inicial }}</div>
+<dl class="kv small"><dt>Conceito criativo</dt><dd>{{ x.conceito_criativo }}</dd><dt>Objetivo</dt><dd>{{ x.objetivo }}</dd><dt>Duração estimada</dt><dd>{{ x.duracao_estimada }}</dd><dt>Desenvolvimento</dt><dd>{{ x.desenvolvimento_narrativo }}</dd></dl>
+<h3 style="margin-top:14px">Sequência de cenas</h3>
+{% for s in x.sequencia_de_cenas %}<div class="scene"><div class="tm">{{ s.tempo }}</div><div><b>{{ s.cena }}</b><div style="margin:4px 0">🎙 “{{ s.fala }}”</div><div class="tiny muted">🎥 {{ s.enquadramento }} · 🔤 Tela: {{ s.texto_na_tela }} · ✦ {{ s.elementos_visuais }}</div></div></div>{% endfor %}
+<h3 style="margin-top:14px">Roteiro de falas</h3><div style="white-space:pre-wrap">{{ x.roteiro_de_falas }}</div>
+<h3 style="margin-top:14px">Orientações de gravação</h3><div class="small" style="white-space:pre-wrap">{{ x.orientacoes_de_gravacao }}</div>
+<dl class="kv small" style="margin-top:12px"><dt>Encerramento</dt><dd>{{ x.encerramento }}</dd><dt>CTA</dt><dd><b>{{ x.cta }}</b></dd></dl>
+{% elif it.format == 'carrossel' %}
+<div class="slide" style="background:var(--floresta);color:#fff"><div class="tiny" style="opacity:.7">CAPA</div><b style="font-size:17px">{{ x.capa.titulo }}</b><div>{{ x.capa.texto }}</div><div class="tiny" style="opacity:.7;margin-top:4px">{{ x.capa.orientacao_visual }}</div></div>
+{% for s in x.slides %}<div class="slide"><div class="tiny muted">SLIDE {{ s.numero }}</div><b>{{ s.titulo }}</b><div>{{ s.texto }}</div><div class="tiny muted" style="margin-top:4px">Visual: {{ s.orientacao_visual }}</div></div>{% endfor %}
+<dl class="kv small"><dt>Desenvolvimento</dt><dd>{{ x.desenvolvimento_da_ideia }}</dd><dt>Encerramento</dt><dd>{{ x.encerramento }}</dd><dt>CTA</dt><dd><b>{{ x.cta }}</b></dd></dl>
+{% elif it.format == 'stories' %}
+<p>{{ x.objetivo }}</p>{% for s in x.sequencia %}<div class="slide"><div class="tiny muted">TELA {{ s.numero }} · {{ s.tipo }}</div>{{ s.texto }}<div class="tiny muted">Interação: {{ s.recurso_interativo }} · Visual: {{ s.orientacao_visual }}</div></div>{% endfor %}<p><b>CTA:</b> {{ x.cta }}</p>
+{% else %}
+<div class="slide" style="background:var(--floresta);color:#fff"><b style="font-size:18px">{{ x.titulo }}</b><div style="margin-top:6px">{{ x.texto_principal }}</div><div class="tiny" style="opacity:.75;margin-top:6px">{{ x.informacao_complementar }}</div></div>
+<dl class="kv small"><dt>Conceito visual</dt><dd>{{ x.conceito_visual }}</dd><dt>CTA</dt><dd><b>{{ x.cta }}</b></dd></dl>
+{% endif %}
+{% if x and x.legenda %}<h3 style="margin-top:14px">Legenda</h3><div class="slide" style="white-space:pre-wrap">{{ x.legenda }}</div>{% endif %}
+{% if x and x.hashtags %}<div class="small" style="color:var(--floresta)">{% for h in x.hashtags %}#{{ h.lstrip('#') }} {% endfor %}</div>{% endif %}
+{% endmacro %}

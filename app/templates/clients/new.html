@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% set nav='clients' %}
+{% block main %}
+<h1>Novo cliente</h1>
+<p class="muted">Só o essencial. A IA descobre o restante nas informações públicas — você revisa e edita depois.</p>
+<div class="grid g2" style="align-items:start">
+<form class="card" method="post" action="/clients">
+  <div class="field"><label>Nome do cliente / marca *</label><input name="name" required autofocus placeholder="Ex.: Padaria Trigo Bom"></div>
+  <div class="field"><label>@ ou link do Instagram</label><input name="instagram" placeholder="@padariatrigobom ou https://instagram.com/padariatrigobom"></div>
+  <div class="field"><label>Descreva brevemente o negócio</label><textarea name="brief" placeholder="O que vende, para quem, onde, há quanto tempo..."></textarea></div>
+  <div class="field"><label>Posicionamento desejado</label><textarea name="positioning" placeholder="Como a marca quer ser percebida"></textarea></div>
+  <details><summary class="small">Mais campos (opcional)</summary>
+    <div class="field" style="margin-top:10px"><label>Segmento</label><input name="segment"></div>
+    <div class="field"><label>Objetivos de marketing</label><textarea name="goals"></textarea></div>
+  </details>
+  <label class="row small" style="font-weight:500;margin:12px 0"><input type="checkbox" name="auto_start" checked style="width:auto"> Iniciar investigação e diagnóstico automaticamente</label>
+  <button class="btn primary">Cadastrar e analisar</button>
+  {% if not settings.ai_enabled %}<p class="hint">A IA está desativada: o cliente será cadastrado e a análise poderá ser iniciada depois de <a href="/settings">ativar a IA</a>.</p>{% endif %}
+</form>
+<div class="card"><h3>O que acontece em seguida</h3>
+<ol class="small">
+<li><b>Analista de Perfil</b> coleta dados públicos (Instagram Graph API, se configurada) e pesquisa a marca na internet.</li>
+<li>Analisa cada publicação disponível (legenda, imagem, frames de vídeo).</li>
+<li><b>Analista de Desempenho</b> interpreta as métricas existentes — sem inventar números.</li>
+<li><b>Pesquisador de Tendências</b> busca o que está em alta no segmento.</li>
+<li><b>Estrategista</b> gera e valida o diagnóstico, com fatos separados de interpretações.</li>
+</ol>
+<p class="small muted">Se faltar algum material (prints de Insights, vídeos, relatórios), o sistema pede somente o necessário.</p></div>
+</div>
+{% endblock %}

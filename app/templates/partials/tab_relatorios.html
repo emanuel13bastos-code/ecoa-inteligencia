@@ -1,0 +1,9 @@
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start">
+<form class="card" method="post" action="/clients/{{ c.id }}/reports"><h2>Gerar relatório</h2>
+<div class="grid g2"><div class="field"><label>De</label><input type="date" name="start" value="{{ default_period[0] }}"></div><div class="field"><label>Até</label><input type="date" name="end" value="{{ default_period[1] }}"></div></div>
+<button class="btn primary" {% if active_runs %}disabled{% endif %}>Gerar relatório</button>
+<p class="hint">Usa somente as publicações e métricas registradas no período. Mês atual: {{ current_period[0]|br }} a {{ current_period[1]|br }}.</p></form>
+<div>{% for r in reports %}<div class="card"><div class="row between"><div><h3 style="margin:0">{{ r.period_start|br }} – {{ r.period_end|br }}</h3><div class="tiny muted">Gerado em {{ r.created_at|br('full') }} UTC · {{ r.stats.total_posts }} publicações</div></div>
+<div class="row"><a class="btn sm" href="/clients/{{ c.id }}/reports/{{ r.id }}">Ver</a><a class="btn sm primary" href="/clients/{{ c.id }}/reports/{{ r.id }}/pdf">PDF</a></div></div>
+<p class="small" style="margin:8px 0 0">{{ r.data.resumo_estrategico[:280] }}…</p></div>
+{% else %}<div class="card"><div class="empty">Nenhum relatório.</div></div>{% endfor %}</div></div>

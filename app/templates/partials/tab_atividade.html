@@ -1,0 +1,7 @@
+<div class="grid g2" style="align-items:start">
+<div class="card"><h2>Histórico de atividades</h2>
+{% for a in activities %}<div class="finding small"><span class="badge">{{ 'IA' if a.actor=='ia' else 'Você' }}</span> {{ a.action }}<div class="tiny muted">{{ a.created_at|br('full') }} UTC</div></div>{% else %}<div class="empty">Sem atividades.</div>{% endfor %}</div>
+<div class="card"><h2>Execuções dos agentes</h2>
+{% for r in all_runs %}<div class="finding small"><div class="row between"><span>{{ PIPELINES.get(r.pipeline, r.pipeline) }}{% if r.agent %} · <span class="muted">{{ r.agent }}</span>{% endif %}</span><span class="badge {{ 'b-alta' if r.status=='concluido' else 'b-baixa' if r.status=='erro' else '' }}">{{ r.status }}</span></div>
+<div class="tiny muted">{{ r.started_at|br('full') }} UTC{% if r.finished_at %} · {{ ((r.finished_at - r.started_at).total_seconds()/60)|round(1) }} min{% endif %}{% if r.tokens_in %} · {{ r.tokens_in|num }} entrada / {{ r.tokens_out|num }} saída tokens{% endif %}</div>
+{% if r.error %}<details><summary class="tiny">erro</summary><div class="err">{{ r.error }}</div></details>{% endif %}</div>{% else %}<div class="empty">Nenhuma execução.</div>{% endfor %}</div></div>

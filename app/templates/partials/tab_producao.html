@@ -1,0 +1,16 @@
+{% from "partials/calendar.html" import calendar %}
+{% if plan %}
+<div class="row between" style="margin-bottom:12px">
+<form class="row" method="get"><select name="plan" onchange="this.form.submit()" style="width:auto">{% for p in plans %}<option value="{{ p.id }}" {{ 'selected' if p.id==plan.id }}>{{ p.title }}</option>{% endfor %}</select><input type="hidden" name="view" value="{{ view }}"></form>
+<div class="row"><a class="btn sm {{ 'dark' if view=='quadro' }}" href="?plan={{ plan.id }}&view=quadro">Quadro</a><a class="btn sm {{ 'dark' if view=='calendario' }}" href="?plan={{ plan.id }}&view=calendario">Calendário</a></div></div>
+{% if view == 'calendario' %}{{ calendar(c, weeks) }}
+{% else %}
+<div class="kanban">{% for st, lab in STATUSES %}{% set its = plan.items|selectattr('status','equalto',st)|list %}
+<div class="col" data-status="{{ st }}"><h4>{{ lab }} <span data-count>{{ its|length }}</span></h4>
+{% for it in its %}<div class="kcard f-{{ it.format }}" draggable="true" data-url="/clients/{{ c.id }}/items/{{ it.id }}/status">
+<div class="row between tiny"><b>{{ it.scheduled_date|br('long') }}</b><span class="muted">{{ it.format }}</span></div>
+<div class="t"><a href="/clients/{{ c.id }}/items/{{ it.id }}">{{ it.theme }}</a></div>
+<span class="pill p-{{ it.pillar|replace(' ','-') }}" style="font-size:10px">{{ it.pillar }}</span>{% if it.locked %} <span class="tiny">🔒</span>{% endif %}</div>{% endfor %}
+</div>{% endfor %}</div>
+<p class="tiny muted">Arraste os cartões entre as colunas para atualizar o status.</p>{% endif %}
+{% else %}<div class="empty">Nenhum planejamento. <a href="/clients/{{ c.id }}/t/planejamento">Gerar o primeiro.</a></div>{% endif %}

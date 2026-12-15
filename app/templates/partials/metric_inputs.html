@@ -1,0 +1,7 @@
+{% macro metric_inputs(post=None) %}
+<div class="grid g4">
+{% for k, (lab, origin) in METRICS.items() %}
+<div class="field"><label class="small">{{ lab }} <span class="badge b-{{ origin }}" style="font-size:9.5px">{{ 'pública' if origin=='public' else 'privada' }}</span></label>
+<input name="m_{{ k }}" inputmode="decimal" value="{{ mval(post, k) }}"></div>
+{% endfor %}</div>
+{% endmacro %}

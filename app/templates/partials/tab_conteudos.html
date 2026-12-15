@@ -1,0 +1,37 @@
+{% from "partials/metric_inputs.html" import metric_inputs %}
+<div class="row between" style="margin-bottom:12px"><div class="muted small">{{ posts|length }} publicações · análise individual de cada conteúdo (Módulo 3)</div>
+<div class="row"><form method="post" action="/clients/{{ c.id }}/run/analyze_posts"><input type="hidden" name="next" value="/clients/{{ c.id }}/t/conteudos"><button class="btn" {% if active_runs %}disabled{% endif %}>Analisar publicações novas</button></form>
+<a class="btn" href="/clients/{{ c.id }}/t/dados">＋ Adicionar publicações</a></div></div>
+{% for p in posts %}{% set a = p.analysis %}
+<div class="card" id="post-{{ p.id }}">
+<div class="row between"><div class="row"><b>#{{ p.id }}</b><span class="badge">{{ p.format }}</span><span class="muted small">{{ p.published_at|br }} · origem: {{ p.source }}</span>{% if p.permalink %}<a class="small" href="{{ p.permalink }}" target="_blank" rel="noopener">abrir ↗</a>{% endif %}</div>
+<form method="post" action="/clients/{{ c.id }}/posts/{{ p.id }}/analyze"><button class="btn sm">{{ 'Reanalisar' if a and not a.sem_material else 'Analisar' }}</button></form></div>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin-top:10px">
+<div>
+{% if assets_by_post.get(p.id) %}<div class="thumbs" style="margin-bottom:8px">{% for x in assets_by_post[p.id] %}{% if x.kind=='video' and x.extracted.frames %}{% for fr in x.extracted.frames[:4] %}<img src="/clients/{{ c.id }}/files/{{ x.id }}?frame={{ loop.index0 }}">{% endfor %}{% elif x.kind in ('screenshot','image') %}<img src="/clients/{{ c.id }}/files/{{ x.id }}">{% endif %}{% endfor %}</div>{% endif %}
+<div class="small" style="max-height:120px;overflow:auto;white-space:pre-wrap">{{ p.caption or '(sem legenda)' }}</div>
+<div class="row" style="margin-top:8px">{% for k, v in p.metrics.items() %}<span class="badge b-{{ v.origin }}" title="{{ v.source }}">{{ METRICS[k][0] }}: {{ v.value|num }}</span>{% else %}<span class="muted small">Sem métricas</span>{% endfor %}</div>
+<details style="margin-top:8px"><summary class="small">Editar métricas</summary>
+<form method="post" action="/clients/{{ c.id }}/posts/{{ p.id }}/metrics" style="margin-top:8px">{{ metric_inputs(p) }}<button class="btn sm">Salvar</button></form>
+<form method="post" action="/clients/{{ c.id }}/posts/{{ p.id }}/delete" data-confirm="Excluir esta publicação?" style="margin-top:6px"><button class="btn sm ghost danger">Excluir publicação</button></form></details>
+</div>
+<div>
+{% if a and not a.sem_material %}
+<div class="row" style="margin-bottom:6px"><span class="badge b-{{ a.confianca }}">confiança {{ a.confianca|acc }}</span><span class="tiny muted">Analisado: {{ p.analysis_inputs|join(' · ') }}</span></div>
+<dl class="kv small">
+<dt>Tema</dt><dd>{{ a.tema }}</dd><dt>Assunto principal</dt><dd>{{ a.assunto_principal }}</dd>
+<dt>Objetivo aparente</dt><dd>{{ a.objetivo_aparente }}</dd><dt>Linguagem</dt><dd>{{ a.linguagem }}</dd>
+<dt>Abordagem</dt><dd>{{ a.tipo_abordagem }}</dd><dt>Gancho inicial</dt><dd>{{ a.gancho_inicial }}</dd>
+<dt>Estrutura narrativa</dt><dd>{{ a.estrutura_narrativa }}</dd><dt>CTA</dt><dd>{{ a.chamada_para_acao }}</dd>
+<dt>Compartilhamento</dt><dd><span class="badge b-{{ {'alto':'alta','medio':'media','baixo':'baixa'}[a.potencial_compartilhamento.nivel] }}">{{ a.potencial_compartilhamento.nivel }}</span> {{ a.potencial_compartilhamento.justificativa }}</dd>
+<dt>Identificação</dt><dd><span class="badge b-{{ {'alto':'alta','medio':'media','baixo':'baixa'}[a.potencial_identificacao.nivel] }}">{{ a.potencial_identificacao.nivel }}</span> {{ a.potencial_identificacao.justificativa }}</dd>
+<dt>Adequação à marca</dt><dd><span class="badge b-{{ {'alto':'alta','medio':'media','baixo':'baixa'}[a.adequacao_ao_posicionamento.nivel] }}">{{ a.adequacao_ao_posicionamento.nivel }}</span> {{ a.adequacao_ao_posicionamento.justificativa }}</dd>
+<dt>Estrutura × resultado</dt><dd>{{ a.relacao_estrutura_resultado }}</dd>
+</dl>
+{% if a.video %}<details style="margin-top:8px" open><summary class="small">Análise do vídeo</summary><dl class="kv small" style="margin-top:6px">
+{% for k, lab in [('primeiros_segundos','Primeiros segundos'),('ritmo','Ritmo'),('estrutura_narrativa','Estrutura'),('clareza_da_mensagem','Clareza'),('apresentacao','Apresentação'),('duracao','Duração'),('recursos_visuais','Recursos visuais'),('texto_na_tela','Texto na tela'),('encerramento','Encerramento')] %}<dt>{{ lab }}</dt><dd>{{ a.video[k] }}</dd>{% endfor %}</dl></details>{% endif %}
+{% if a.limitacoes %}<div class="tiny muted" style="margin-top:6px">Limitações: {{ a.limitacoes }}</div>{% endif %}
+{% elif a and a.sem_material %}<div class="alert warn small">Sem material para análise (sem legenda, imagem ou vídeo). Envie um print ou o vídeo desta publicação.</div>
+{% else %}<div class="empty small">Ainda não analisada.</div>{% endif %}
+</div></div></div>
+{% else %}<div class="empty">Nenhuma publicação. <a href="/clients/{{ c.id }}/t/dados">Adicione por link, upload, relatório ou integração.</a></div>{% endfor %}

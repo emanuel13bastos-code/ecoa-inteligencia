@@ -1,0 +1,68 @@
+{% from "partials/finding.html" import finding %}
+<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+<div>
+{% if diag %}{% set d = diag.data %}
+<div class="card">
+  <div class="row between"><h2 style="margin:0">Diagnóstico estratégico</h2>
+  <div class="row"><span class="badge b-{{ diag.confidence }}">Confiança {{ diag.confidence|acc }}</span>
+  {% if diag.validated_by_strategist %}<span class="badge b-alta">Validado pelo Estrategista</span>{% endif %}
+  <form method="post" action="/clients/{{ c.id }}/run/diagnosis"><button class="btn sm">Atualizar</button></form></div></div>
+  <div class="tiny muted">Gerado em {{ diag.created_at|br('full') }} (UTC) · <span class="badge b-fato">Fato</span> <span class="badge b-interpretacao">Interpretação</span> <span class="badge b-hipotese">Hipótese</span></div>
+  <h3 style="margin-top:16px">Posicionamento atual</h3>{{ finding(d.posicionamento_atual) }}
+  <div class="alert ok" style="margin-top:12px"><b>Prioridade do próximo mês:</b> {{ d.prioridade_do_proximo_mes.prioridade }}<div class="small">{{ d.prioridade_do_proximo_mes.justificativa }}</div></div>
+  <div class="grid g2" style="margin-top:8px">
+  {% for key, title in [('o_que_funciona','O que está funcionando'),('o_que_nao_funciona','O que não está funcionando'),('pontos_fortes','Pontos fortes'),('fragilidades','Fragilidades'),('oportunidades','Oportunidades'),('assuntos_que_merecem_atencao','Assuntos que merecem atenção'),('formatos_para_testar','Formatos para testar'),('como_melhorar_a_comunicacao','Como melhorar a comunicação')] %}
+    <div><h3 style="margin-top:12px">{{ title }}</h3>{% for f in d[key] %}{{ finding(f) }}{% else %}<div class="muted small">—</div>{% endfor %}</div>
+  {% endfor %}
+  </div>
+</div>
+<div class="card"><h2>Recomendações</h2>
+<table><thead><tr><th>Ação</th><th>Justificativa e evidência</th><th>Prioridade</th></tr></thead><tbody>
+{% for r in d.recomendacoes %}<tr><td><b>{{ r.acao }}</b></td><td class="small">{{ r.justificativa }}<div class="muted">Base: {{ r.evidencia }} <span class="badge b-{{ r.tipo_da_base }}">{{ r.tipo_da_base }}</span></div></td><td><span class="badge b-{{ {'alta':'baixa','media':'media','baixa':'alta'}[r.prioridade] }}">{{ r.prioridade }}</span></td></tr>{% endfor %}
+</tbody></table>
+{% if d.limitacoes %}<p class="small muted" style="margin-top:10px"><b>Limitações:</b> {{ d.limitacoes }}</p>{% endif %}
+{% if diag.validation_notes %}<p class="small muted"><b>Validação do estrategista:</b> {{ diag.validation_notes }}</p>{% endif %}
+</div>
+{% if diags|length > 1 %}<div class="card"><h3>Histórico de diagnósticos</h3>
+{% for x in diags[1:] %}<details class="finding"><summary>{{ x.created_at|br('full') }} · confiança {{ x.confidence }}</summary>
+<p class="small"><b>Posicionamento:</b> {{ x.data.posicionamento_atual.texto }}</p><p class="small"><b>Prioridade:</b> {{ x.data.prioridade_do_proximo_mes.prioridade }}</p></details>{% endfor %}</div>{% endif %}
+{% else %}
+<div class="card"><h2>Diagnóstico</h2>
+{% if active_runs %}<div class="empty">Os agentes estão investigando o perfil. O diagnóstico aparece aqui ao final.</div>
+{% else %}<div class="empty">Ainda não há diagnóstico.<br><br>
+<form method="post" action="/clients/{{ c.id }}/run/onboarding"><button class="btn primary">Investigar perfil e gerar diagnóstico</button></form></div>{% endif %}
+</div>{% endif %}
+</div>
+
+<div>
+<div class="card"><h3>O que foi analisado</h3>
+<dl class="kv small">
+<dt>Publicações cadastradas</dt><dd>{{ inventory.publicacoes_cadastradas }}</dd>
+<dt>Publicações analisadas</dt><dd>{{ inventory.publicacoes_analisadas }}</dd>
+<dt>Vídeos analisados (frames)</dt><dd>{{ inventory.videos_analisados_com_frames }}</dd>
+<dt>Com métricas privadas</dt><dd>{{ inventory.publicacoes_com_metricas_privadas }}</dd>
+<dt>Confiança dos dados</dt><dd><span class="badge b-{{ inventory.confianca }}">{{ inventory.confianca|acc }}</span></dd></dl>
+<h3 style="margin-top:12px">Origem dos dados</h3>
+{% for s in inventory.fontes %}<div class="small">• <b>{{ s.fonte }}</b> <span class="muted">({{ s.tipo }})</span></div>{% else %}<div class="small muted">Nenhuma fonte coletada ainda.</div>{% endfor %}
+{% if inventory.faltando %}<h3 style="margin-top:12px">Para melhorar a análise, envie:</h3>
+{% for f in inventory.faltando %}<div class="alert warn small">{{ f }}</div>{% endfor %}
+<a class="btn sm" href="/clients/{{ c.id }}/t/dados">Enviar materiais</a>{% endif %}
+{% if research and research.data.materiais_necessarios %}<h3 style="margin-top:12px">A IA também pediu</h3>{% for x in research.data.materiais_necessarios %}<div class="small">• {{ x }}</div>{% endfor %}{% endif %}
+</div>
+
+{% if graph %}<div class="card"><h3>Perfil público</h3><dl class="kv small">
+<dt>Nome</dt><dd>{{ graph.data.name }}</dd><dt>Seguidores</dt><dd>{{ graph.data.followers_count|num }}</dd>
+<dt>Publicações</dt><dd>{{ graph.data.media_count|num }}</dd><dt>Bio</dt><dd>{{ graph.data.biography }}</dd></dl>
+<div class="tiny muted">Fonte: Instagram Graph API · {{ graph.created_at|br }}</div></div>{% endif %}
+
+<div class="card"><div class="row between"><h3 style="margin:0">Próximas publicações</h3>{% if plan %}<a class="small" href="/clients/{{ c.id }}/plans/{{ plan.id }}">ver plano</a>{% endif %}</div>
+{% for i in pending %}<div class="finding small"><a href="/clients/{{ c.id }}/items/{{ i.id }}">{{ i.theme }}</a><div class="muted">{{ i.scheduled_date|br('long') }} · {{ i.format }} · {{ STATUS_LABEL[i.status] }}</div></div>
+{% else %}<div class="muted small">Nenhuma pendência.</div>{% endfor %}</div>
+
+<div class="card"><h3>Execuções recentes</h3>
+{% for r in runs %}<div class="finding small"><div class="row between"><span>{{ PIPELINES.get(r.pipeline, r.pipeline) }}</span><span class="badge {{ 'b-alta' if r.status=='concluido' else 'b-baixa' if r.status=='erro' else '' }}">{{ r.status }}</span></div>
+<div class="tiny muted">{{ r.started_at|br('full') }} UTC{% if r.tokens_in %} · {{ (r.tokens_in + r.tokens_out)|num }} tokens{% endif %}</div>
+{% if r.error %}<details><summary class="tiny">Ver erro</summary><div class="err">{{ r.error }}</div></details>{% endif %}</div>
+{% else %}<div class="muted small">Nenhuma execução.</div>{% endfor %}</div>
+</div>
+</div>

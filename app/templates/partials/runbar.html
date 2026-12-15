@@ -1,0 +1,5 @@
+<div class="runbar" data-runs="/clients/{{ c.id }}/runs.json" data-active="{{ '1' if active_runs else '0' }}" {% if not active_runs %}hidden{% endif %}>
+  <div class="spin"></div>
+  <div><b>Os agentes estão trabalhando.</b> <span data-text>{% if active_runs %}{{ PIPELINES.get(active_runs[0].pipeline, active_runs[0].pipeline) }} — {{ active_runs[0].step }}{% endif %}</span>
+  <div class="tiny" style="opacity:.75">A página atualiza sozinha quando terminar. Você pode continuar usando o sistema.</div></div>
+</div>

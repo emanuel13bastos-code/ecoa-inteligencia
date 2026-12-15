@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% set nav='clients' %}
+{% from "partials/calendar.html" import calendar %}
+{% block main %}
+{% set s = plan.strategy %}{% set cad = s.get('cadencia', {}) %}
+<div class="top"><div><div class="small"><a href="/clients/{{ c.id }}/t/planejamento">← {{ c.name }}</a></div><h1 style="margin:0">{{ plan.title or 'Planejamento' }}</h1>
+<div class="row" style="margin-top:4px"><span class="badge {{ 'b-alta' if plan.status=='aprovado' else '' }}">{{ plan.status }}</span>{% if plan.approved_at %}<span class="small muted">aprovado em {{ plan.approved_at|br }}</span>{% endif %}</div></div>
+<div class="row">
+{% if plan.status in ('rascunho','gerando') %}<form method="post" action="/clients/{{ c.id }}/plans/{{ plan.id }}/approve"><button class="btn primary" {% if plan.status=='gerando' %}disabled{% endif %}>✓ Aprovar planejamento</button></form>{% endif %}
+<form method="post" action="/clients/{{ c.id }}/plans/{{ plan.id }}/write"><button class="btn" title="Escreve roteiros das peças ainda sem conteúdo">Escrever peças pendentes</button></form>
+<a class="btn" href="/clients/{{ c.id }}/t/producao?plan={{ plan.id }}">Quadro de produção</a>
+<form method="post" action="/clients/{{ c.id }}/plans/{{ plan.id }}/delete" data-confirm="Excluir este planejamento e todas as peças?"><button class="btn ghost danger">Excluir</button></form></div></div>
+{% include "partials/runbar.html" %}
+<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start">
+<div class="card"><h2>Estratégia do mês</h2><p>{{ s.objetivo_do_mes }}</p>
+<div class="grid g4" style="margin:12px 0">
+<div class="kpi" style="padding:0"><b>{{ cad.publicacoes_por_semana }}</b><span>posts/semana</span></div>
+<div class="kpi" style="padding:0"><b>{{ cad.videos_no_mes }}</b><span>vídeos</span></div>
+<div class="kpi" style="padding:0"><b>{{ cad.carrosseis_no_mes }}</b><span>carrosséis</span></div>
+<div class="kpi" style="padding:0"><b>{{ cad.cards_no_mes }}</b><span>cards</span></div></div>
+<p class="small"><b>Stories:</b> {{ cad.stories_frequencia }}</p>
+<p class="small"><b>Por que esta cadência:</b> {{ cad.justificativa }}</p>
+<p class="small"><b>Distribuição:</b> {{ s.logica_de_distribuicao }}</p></div>
+<div><div class="card"><h3>Pilares</h3>{% for p, n in pillars|dictsort(by='value', reverse=true) %}<div class="row between small" style="margin-bottom:4px"><span class="pill p-{{ p|replace(' ','-') }}">{{ p }}</span><b>{{ n }}</b></div>{% endfor %}
+<h3 style="margin-top:12px">Formatos</h3>{% for f, n in counts.items() %}<div class="row between small"><span>{{ f }}</span><b>{{ n }}</b></div>{% endfor %}</div>
+{% if plan.validation %}<div class="card"><h3>Validação do Estrategista</h3>
+<div class="small">{{ '✓ Aprovado na primeira revisão' if plan.validation.aprovado_na_primeira else '↻ Ajustado após validação' }}</div>
+{% for x in plan.validation.problemas %}<div class="tiny muted finding">{{ x.problema }} → {{ x.correcao }}</div>{% endfor %}
+<div class="tiny muted">{{ plan.validation.observacoes }}</div></div>{% endif %}</div></div>
+
+<div class="card"><h2>Calendário</h2>{{ calendar(c, weeks) }}</div>
+
+<div class="card"><h2>Publicações por semana</h2>
+{% for w in weeks %}{% set its = w|map(attribute='items')|sum(start=[]) %}{% if its %}<h3 style="margin-top:14px">Semana {{ loop.index }} · {{ w[0].date|br }} a {{ w[6].date|br }}</h3>
+<table><thead><tr><th>Data</th><th>Formato</th><th>Tema</th><th>Pilar</th><th>Objetivo · Justificativa</th><th>Status</th></tr></thead><tbody>
+{% for it in its %}<tr><td class="small">{{ it.scheduled_date|br('long') }}<div class="tiny muted">{{ it.scheduled_time }}</div></td><td><span class="badge">{{ it.format }}</span></td>
+<td><a href="/clients/{{ c.id }}/items/{{ it.id }}"><b>{{ it.theme }}</b></a>{% if it.reference %}<div class="tiny muted">Ref.: {{ it.reference }}</div>{% endif %}</td>
+<td><span class="pill p-{{ it.pillar|replace(' ','-') }}">{{ it.pillar }}</span></td><td class="small">{{ it.objective }}<div class="tiny muted">{{ it.justification }}</div></td>
+<td><span class="badge">{{ STATUS_LABEL[it.status] }}</span>{% if not it.content %}<div class="tiny muted">sem roteiro</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endif %}{% endfor %}</div>
+
+<div class="grid g2" style="align-items:start">
+<form class="card" method="post" action="/clients/{{ c.id }}/plans/{{ plan.id }}/notes"><h3>Observações sobre o planejamento</h3><textarea name="notes" rows="4">{{ plan.notes }}</textarea><button class="btn sm" style="margin-top:8px">Salvar</button></form>
+<form class="card" method="post" action="/clients/{{ c.id }}/plans/{{ plan.id }}/items"><h3>Adicionar publicação manualmente</h3>
+<div class="grid g2"><div class="field"><label>Data</label><input type="date" name="scheduled_date" min="{{ plan.start_date }}" max="{{ plan.end_date }}" required></div>
+<div class="field"><label>Formato</label><select name="format">{% for f in FORMATS %}<option>{{ f }}</option>{% endfor %}</select></div></div>
+<div class="field"><label>Tema</label><input name="theme" required></div>
+<div class="grid g2"><div class="field"><label>Pilar</label><select name="pillar">{% for p in PILLARS %}<option>{{ p }}</option>{% endfor %}</select></div><div class="field"><label>Objetivo</label><input name="objective"></div></div>
+<button class="btn sm">Adicionar</button></form></div>
+{% endblock %}

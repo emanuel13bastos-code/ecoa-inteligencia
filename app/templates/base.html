@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Ecoa Inteligência{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2210%22 fill=%22%23C8643B%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% block body %}
+<div class="layout">
+  <nav class="side">
+    <div class="brand"><div class="dot"></div><div><b>Ecoa</b><span>Inteligência</span></div></div>
+    <a href="/" class="{{ 'on' if nav=='home' }}">◎ Painel</a>
+    <a href="/clients" class="{{ 'on' if nav=='clients' }}">◉ Clientes</a>
+    <a href="/clients/new">＋ Novo cliente</a>
+    <div class="sep">Sistema</div>
+    <a href="/settings" class="{{ 'on' if nav=='settings' }}">⚙ Integrações</a>
+    <div class="foot">
+      {% if not settings.ai_enabled %}<div class="alert warn" style="color:var(--tinta)">IA desativada. <a href="/settings">Ativar</a></div>{% endif %}
+      <form method="post" action="/logout"><button class="btn sm ghost" style="color:var(--salvia);padding-left:0">Sair</button></form>
+    </div>
+  </nav>
+  <main>{% block main %}{% endblock %}</main>
+</div>
+{% endblock %}
+<script src="/static/app.js"></script>
+</body>
+</html>

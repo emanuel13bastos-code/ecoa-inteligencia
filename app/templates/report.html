@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% set nav='clients' %}
+{% block main %}{% set d = r.data %}{% set st = r.stats %}
+<div class="top"><div><div class="small"><a href="/clients/{{ c.id }}/t/relatorios">← {{ c.name }}</a></div><h1>Relatório {{ r.period_start|br }} – {{ r.period_end|br }}</h1></div>
+<a class="btn primary" href="/clients/{{ c.id }}/reports/{{ r.id }}/pdf">Baixar PDF</a></div>
+{% if st.partial %}<div class="alert warn">Análise parcial: {{ st.partial_reason }}</div>{% endif %}
+<div class="card"><h2>Resumo estratégico</h2><p>{{ d.resumo_estrategico }}</p><h3>Evolução do perfil</h3><p>{{ d.evolucao_do_perfil }}</p></div>
+<div class="grid g2" style="align-items:start"><div class="card"><h3>Desempenho por formato</h3>
+{% for f, v in (st.by_format or {}).items() %}<div class="row between small"><span>{{ f }} (n={{ v.n }})</span><b>{{ v.avg|num }}</b></div>{% endfor %}<p class="small">{{ d.comentario_desempenho_por_formato }}</p></div>
+<div class="card"><h3>Melhores publicações</h3>{% for p in st.top5 or [] %}<div class="small finding">{{ loop.index }}. {{ p.theme or p.caption[:70] }} <span class="muted">· {{ p.format }} · {{ p.score|num }}</span></div>{% endfor %}<p class="small">{{ d.comentario_melhores_publicacoes }}</p></div></div>
+<div class="grid g2">{% for title, key in [('Principais aprendizados','principais_aprendizados'),('Oportunidades','oportunidades'),('Recomendações','recomendacoes'),('Objetivos do próximo mês','objetivos_proximo_mes')] %}
+<div class="card"><h3>{{ title }}</h3><ul class="small">{% for x in d[key] %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+<p class="small muted">{{ d.limitacoes_dos_dados }}</p>
+{% endblock %}

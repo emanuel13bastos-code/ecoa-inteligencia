@@ -1,0 +1,15 @@
+<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start">
+<form class="card" method="post" action="/clients/{{ c.id }}/plans"><h2>Novo planejamento de 30 dias</h2>
+<p class="small">Você não escolhe quantidades: o <b>Planejador</b> decide a cadência (posts/semana, vídeos, cards, carrosséis, Stories) com base no histórico, objetivos, capacidade de produção e tendências. O <b>Estrategista</b> valida e o <b>Roteirista</b> escreve todos os conteúdos.</p>
+<div class="field"><label>Início</label><input type="date" name="start_date" value="{{ default_start }}" required></div>
+<button class="btn primary" {% if active_runs %}disabled{% endif %}>Gerar planejamento completo</button>
+<p class="hint">Leva alguns minutos. O plano chega como rascunho para sua aprovação.</p></form>
+<div>
+{% for p in plans %}
+<div class="card"><div class="row between"><div><a href="/clients/{{ c.id }}/plans/{{ p.id }}"><h3 style="margin:0">{{ p.title or 'Planejamento' }}</h3></a>
+<div class="small muted">{{ p.items|length }} publicações · {{ p.strategy.get('cadencia', {}).get('publicacoes_por_semana', '—') }}/semana · criado em {{ p.created_at|br }}</div></div>
+<span class="badge {{ 'b-alta' if p.status=='aprovado' else '' }}">{{ p.status }}</span></div>
+{% if p.strategy.objetivo_do_mes %}<p class="small" style="margin:8px 0 0">{{ p.strategy.objetivo_do_mes }}</p>{% endif %}
+<div class="row" style="margin-top:8px"><a class="btn sm" href="/clients/{{ c.id }}/plans/{{ p.id }}">Abrir calendário</a><a class="btn sm" href="/clients/{{ c.id }}/t/producao?plan={{ p.id }}">Produção</a></div></div>
+{% else %}<div class="card"><div class="empty">Nenhum planejamento ainda.</div></div>{% endfor %}
+</div></div>
